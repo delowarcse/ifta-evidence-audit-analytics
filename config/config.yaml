@@ -1,0 +1,175 @@
+# IFTA Evidence Analytics - pipeline configuration
+# Keep every tunable threshold here. No thresholds inline in src/.
+
+project:
+  name: ifta-audit-analytics
+  pipeline_version: "1.0.0"          # stamped onto every curated record
+  transformation_version: "2026.08.1"
+  random_seed: 42
+
+paths:
+  raw: data/raw
+  evidence: data/raw/evidence
+  extracted: data/extracted
+  curated: data/curated
+  quarantine: data/quarantine
+  outputs: outputs
+
+aws:
+  # Placeholders only. Never commit account ids or credentials.
+  # Runtime auth comes from the task/execution IAM role, not from this file.
+  region: ca-central-1
+  raw_bucket: "${IFTA_RAW_BUCKET}"
+  curated_bucket: "${IFTA_CURATED_BUCKET}"
+  kms_key_alias: "alias/ifta-evidence"
+  glue_database: ifta_curated
+  athena_workgroup: ifta-audit-wg
+  textract_backend: recorded          # recorded | textract
+
+ingestion:
+  # Files that sit in the raw zone but are not carrier evidence. The assessment
+  # handout is reference material; counting it as evidence would overstate the
+  # volume processed by one file.
+  non_evidence_files:
+    - "Assessment Handout-DS-86144.pdf"
+
+extraction:
+  # Fields that must be present for a fuel record to support an IFTA tax credit.
+  # Source: IFTA Articles P560 (fuel receipt requirements).
+  fuel_critical_fields:
+    - transaction_date
+    - vendor_name
+    - jurisdiction
+    - fuel_type
+    - litres
+  fuel_desirable_fields:
+    - invoice_number
+    - transaction_time
+    - city
+    - price_per_litre
+    - total_cost
+    - payment_method
+    - vehicle_id
+  trip_critical_fields:
+    - trip_date
+    - origin
+    - destination
+    - distance_km
+  trip_desirable_fields:
+    - start_odometer
+    - end_odometer
+    - vehicle_id
+    - jurisdiction_km
+
+confidence:
+  # Record-level reliability score, 0-100. Weights sum to 100.
+  # The five components are computed and combined in src/ifta/confidence.py, which
+  # carries the rationale for each weight in its module docstring. Per-record
+  # component scores land in data/curated/fact_confidence.parquet.
+  weights:
+    ocr_confidence: 25        # can we read it
+    completeness: 20          # is the IFTA-required set present
+    schema_validity: 15       # do values parse and fall in legal ranges
+    internal_consistency: 25  # does the document agree with itself (arithmetic/tax)
+    cross_source_support: 15  # does independent evidence corroborate it
+  bands:
+    high: 85        # >= 85 usable as-is
+    moderate: 65    # 65-84 usable with noted caveats
+    # < 65 -> manual verification required before any audit conclusion
+  # OCR sub-score uses the MINIMUM confidence across critical fields, not the mean.
+  # A single unreadable litres value invalidates the record even if the rest is crisp.
+  ocr_aggregation: min
+
+validation:
+  # Physical plausibility envelope for a Class 8 tractor.
+  heavy_truck:
+    tank_capacity_l_max: 1500       # twin 750 L saddle tanks, generous upper bound
+    single_fill_l_max: 1200
+    l_per_km_min: 0.25              # ~40 km/100L, very light running
+    l_per_km_max: 0.75              # ~13 km/100L, heavy load / winter idle
+    typical_l_per_km: 0.42
+  light_vehicle:
+    tank_capacity_l_max: 120
+    l_per_km_min: 0.05
+    l_per_km_max: 0.18
+  distance:
+    max_daily_km: 1300              # HOS-constrained: 13 h driving at ~100 km/h
+    min_km: 0
+  odometer:
+    max_single_jump_km: 5000
+  price_per_litre:
+    min: 0.30
+    max: 3.50
+  date:
+    min: "2015-01-01"
+    max: "2026-12-31"
+  tolerance:
+    money_abs: 0.02                 # rounding on printed receipts
+    money_rel: 0.005
+    distance_rel: 0.02
+    jurisdiction_sum_abs_km: 1
+
+reconciliation:
+  # Source precedence, highest authority first. When two sources disagree the
+  # pipeline does not overwrite either value; it selects one for analysis and
+  # records why. The ladder is ordered by how close the source sits to the
+  # original transaction, because that is what an auditor can go back and verify.
+  source_precedence:
+    - id: vendor_account_statement
+      description: Consolidated statement issued by the fuel vendor, internally reconciled
+      rank: 1
+      rationale: Issued by a third party, carries its own declared totals, and the line items can be checked against them
+    - id: original_transaction_receipt
+      description: Original point-of-sale receipt with a valid vendor tax registration
+      rank: 2
+      rationale: Third-party evidence created at the moment of the transaction
+    - id: reprint_or_preauth_receipt
+      description: Receipt marked DUPLICATE, or a pre-authorisation slip
+      rank: 3
+      rationale: Third-party but not the original settled record; may double count
+    - id: carrier_distance_log_scanned
+      description: Carrier-completed distance log sheet
+      rank: 4
+      rationale: Prepared by the party being audited, but contemporaneous and odometer-anchored
+    - id: carrier_distance_log_spreadsheet
+      description: Carrier-supplied spreadsheet with no vehicle identifier or jurisdiction detail
+      rank: 5
+      rationale: Prepared by the party being audited, transcribed after the fact, least verifiable
+    - id: derived_or_inferred
+      description: Value computed by this pipeline rather than read from evidence
+      rank: 6
+      rationale: Never overrides evidence; used only to fill analysis columns and always flagged as derived
+
+  # Fuel-to-trip matching window. IFTA does not require a purchase per trip,
+  # so this is used only to build coverage features, never to reject a record.
+  match_window_days: 1
+  match_requires_jurisdiction: true
+
+anomaly:
+  robust_z_threshold: 3.5          # MAD-based, Iglewicz-Hoaglin convention
+  iqr_multiplier: 1.5
+  isolation_forest:
+    enabled: true
+    n_estimators: 200
+    contamination: 0.10
+    random_state: 42
+    min_rows: 30                   # below this, statistics are not defensible
+
+risk:
+  # Audit risk score, 0-100. Deliberately separate from confidence.
+  weights:
+    duplicate_evidence: 25
+    fuel_distance_coherence: 20
+    jurisdiction_integrity: 20
+    evidence_gap: 15
+    entity_attribution: 10
+    statistical_outlier: 10
+  # Bands were set after looking at the observed score distribution rather than
+  # chosen up front. The scoring is implemented in src/ifta/risk_scoring.py and the
+  # observed distribution is in notebooks/03_anomaly_detection.ipynb; the natural
+  # break in this evidence sits at 45 and 30.
+  bands:
+    high: 45      # >= 45 investigate
+    medium: 30    # 30-44 review
+    # < 30 -> routine
+  top_n_priorities: 3

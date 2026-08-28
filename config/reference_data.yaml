@@ -1,0 +1,118 @@
+# NOTE: jurisdiction code ON must stay quoted. YAML 1.1 parses a bare ON as boolean true.
+# Reference data used by validation and feature engineering.
+# Every value here is external reference information, not derived from the evidence.
+# Kept separate from config.yaml so an auditor can review the assumptions in one place.
+
+jurisdictions:
+  AB: {name: Alberta,          country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+  BC: {name: British Columbia, country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+  SK: {name: Saskatchewan,     country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+  MB: {name: Manitoba,         country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+  "ON": {name: Ontario,          country: CA, pst_on_motor_fuel: false, gst_rate: null, hst_rate: 0.13}
+  QC: {name: Quebec,           country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+  YT: {name: Yukon,            country: CA, pst_on_motor_fuel: false, gst_rate: 0.05, hst_rate: null}
+
+# Federal fuel charge (carbon levy) rates, $/L. Used to validate printed tax lines.
+# Source: Greenhouse Gas Pollution Pricing Act, federal fuel charge rate schedule.
+federal_fuel_charge:
+  2022: {diesel: 0.1341, gasoline: 0.1105}
+  2023: {diesel: 0.1738, gasoline: 0.1431}
+
+# Ontario HST is split 5 federal / 8 provincial on printed Petro-Canada receipts.
+hst_split:
+  "ON": {federal: 0.05, provincial: 0.08}
+
+# Fuel product names seen on the supplied receipts, mapped to a normalized class.
+# Grade is retained because it is evidence about which vehicle actually fuelled.
+fuel_type_map:
+  "DIESEL":       {class: DIESEL,   grade: null,    ifta_qualified_typical: true}
+  "DIESEL CLE":   {class: DIESEL,   grade: CLEAR,   ifta_qualified_typical: true}
+  "REGULAR":      {class: GASOLINE, grade: REGULAR, ifta_qualified_typical: false}
+  "REGULAR(87)":  {class: GASOLINE, grade: REGULAR, ifta_qualified_typical: false}
+  "EREG":         {class: GASOLINE, grade: REGULAR, ifta_qualified_typical: false}
+  "UNLEADED":     {class: GASOLINE, grade: REGULAR, ifta_qualified_typical: false}
+  "PLUS":         {class: GASOLINE, grade: MID,     ifta_qualified_typical: false}
+  "BRONZE":       {class: GASOLINE, grade: REGULAR, ifta_qualified_typical: false}
+
+# Gazetteer for every place name that appears in the supplied evidence.
+# canonical: the spelling used in curated output
+# aliases: spellings observed in the evidence (kept so the raw value is never lost)
+gazetteer:
+  - {canonical: "Nisku, AB",            jur: AB, lat: 53.3336, lon: -113.5500, aliases: ["Nisku", "nisku"]}
+  - {canonical: "Edmonton, AB",         jur: AB, lat: 53.5461, lon: -113.4938, aliases: ["Edmonton", "Edmanton, AB", "Edmanton", "Edm."]}
+  - {canonical: "Acheson, AB",          jur: AB, lat: 53.5500, lon: -113.7833, aliases: ["Acheson"]}
+  - {canonical: "Spruce Grove, AB",     jur: AB, lat: 53.5450, lon: -113.9008, aliases: ["Spruce Grove"]}
+  - {canonical: "Fort Saskatchewan, AB",jur: AB, lat: 53.7128, lon: -113.2133, aliases: ["Fort Sask.", "Fort Sask"]}
+  - {canonical: "Red Deer, AB",         jur: AB, lat: 52.2681, lon: -113.8112, aliases: ["Red Deer", "Red Deer, AB"]}
+  - {canonical: "Lacombe, AB",          jur: AB, lat: 52.4683, lon: -113.7333, aliases: ["Lacombe"]}
+  - {canonical: "Calgary, AB",          jur: AB, lat: 51.0447, lon: -114.0719, aliases: ["Calgary"]}
+  - {canonical: "Brooks, AB",           jur: AB, lat: 50.5642, lon: -111.8989, aliases: ["Brooks"]}
+  - {canonical: "Hanna, AB",            jur: AB, lat: 51.6461, lon: -111.9022, aliases: ["Hanna"]}
+  - {canonical: "Consort, AB",          jur: AB, lat: 52.0142, lon: -110.7686, aliases: ["Consort", "Consart, AB", "Consart"]}
+  - {canonical: "Vermilion, AB",        jur: AB, lat: 53.3547, lon: -110.8536, aliases: ["Vermilion", "VERMILION"]}
+  - {canonical: "Wainwright, AB",       jur: AB, lat: 52.8353, lon: -110.8536, aliases: ["Wainwright", "WAINWRIGHT"]}
+  - {canonical: "Whitecourt, AB",       jur: AB, lat: 54.1428, lon: -115.6858, aliases: ["Whitecourt"]}
+  - {canonical: "Fox Creek, AB",        jur: AB, lat: 54.4000, lon: -116.8000, aliases: ["Fox Creek"]}
+  - {canonical: "Valleyview, AB",       jur: AB, lat: 55.0672, lon: -117.2864, aliases: ["Valleyview"]}
+  - {canonical: "Grande Prairie, AB",   jur: AB, lat: 55.1707, lon: -118.7947, aliases: ["Grande Prairie", "grande prairie", "GP", "GP, AB"]}
+  - {canonical: "Clairmont, AB",        jur: AB, lat: 55.2333, lon: -118.8167, aliases: ["Clairmont", "Clairmont, AB"]}
+  - {canonical: "Hinton, AB",           jur: AB, lat: 53.4114, lon: -117.5636, aliases: ["Hinton"]}
+  - {canonical: "Jasper, AB",           jur: AB, lat: 52.8737, lon: -118.0814, aliases: ["Jasper", "Jasper, AB"]}
+  - {canonical: "Manning, AB",          jur: AB, lat: 56.9167, lon: -117.6167, aliases: ["Manning"]}
+  - {canonical: "Fort St. John, BC",    jur: BC, lat: 56.2465, lon: -120.8476, aliases: ["Fort St. Jhon, BC", "Fort St. Jhon", "Fort st jhon", "FSJ", "FSJ, BC"]}
+  - {canonical: "Dawson Creek, BC",     jur: BC, lat: 55.7596, lon: -120.2377, aliases: ["Dawson Creek"]}
+  - {canonical: "Chetwynd, BC",         jur: BC, lat: 55.6981, lon: -121.6367, aliases: ["Chetwynd"]}
+  - {canonical: "Prince George, BC",    jur: BC, lat: 53.9171, lon: -122.7497, aliases: ["Prince George", "prince george", "PG", "PG, BC"]}
+  - {canonical: "Williams Lake, BC",    jur: BC, lat: 52.1417, lon: -122.1417, aliases: ["Williams Lake", "Williams Lake,BC"]}
+  - {canonical: "Valemount, BC",        jur: BC, lat: 52.8290, lon: -119.2647, aliases: ["Valemount", "Valemount, BC"]}
+  - {canonical: "Kamloops, BC",         jur: BC, lat: 50.6745, lon: -120.3273, aliases: ["Kamloops"]}
+  - {canonical: "Kelowna, BC",          jur: BC, lat: 49.8880, lon: -119.4960, aliases: ["Kelowna", "Kelowna, BC", "Kelowna, BC "]}
+  - {canonical: "Coldstream, BC",       jur: BC, lat: 50.2233, lon: -119.2483, aliases: ["coldstream", "Coldstream"]}
+  - {canonical: "Barriere, BC",         jur: BC, lat: 51.1833, lon: -120.1167, aliases: ["Barriere", "Barrier", "Barrier to Lacombe"]}
+  - {canonical: "Hope, BC",             jur: BC, lat: 49.3800, lon: -121.4414, aliases: ["Hope"]}
+  - {canonical: "Agassiz, BC",          jur: BC, lat: 49.2378, lon: -121.7669, aliases: ["Agassiz"]}
+  - {canonical: "Abbotsford, BC",       jur: BC, lat: 49.0504, lon: -122.3045, aliases: ["Abbotsford"]}
+  - {canonical: "Surrey, BC",           jur: BC, lat: 49.1913, lon: -122.8490, aliases: ["Surrey"]}
+  - {canonical: "Langley, BC",          jur: BC, lat: 49.1044, lon: -122.6604, aliases: ["Langley", "Lankey", "Lankey, BC"]}
+  - {canonical: "Burnaby, BC",          jur: BC, lat: 49.2488, lon: -122.9805, aliases: ["Burnaby"]}
+  - {canonical: "Winnipeg, MB",         jur: MB, lat: 49.8951, lon:  -97.1384, aliases: ["Winnipeg"]}
+  - {canonical: "Brandon, MB",          jur: MB, lat: 49.8483, lon:  -99.9501, aliases: ["Brandon"]}
+  - {canonical: "Regina, SK",           jur: SK, lat: 50.4452, lon: -104.6189, aliases: ["Regina"]}
+  - {canonical: "Saskatoon, SK",        jur: SK, lat: 52.1332, lon: -106.6700, aliases: ["Saskatoon"]}
+  - {canonical: "Prince Albert, SK",    jur: SK, lat: 53.2033, lon: -105.7531, aliases: ["Prince Albert"]}
+  - {canonical: "Barrie, ON",           jur: "ON", lat: 44.3894, lon:  -79.6903, aliases: ["Barrie", "Barrie, ON", "BARRIE"]}
+  - {canonical: "Willowdale, ON",       jur: "ON", lat: 43.7700, lon:  -79.4141, aliases: ["Willowdale", "Willowdale, ON", "WILLOWDALE"]}
+  - {canonical: "Caledon, ON",          jur: "ON", lat: 43.8667, lon:  -79.8667, aliases: ["Caledon", "CALEDON"]}
+  - {canonical: "Thunder Bay, ON",      jur: "ON", lat: 48.3809, lon:  -89.2477, aliases: ["Thunder Bay"]}
+  - {canonical: "Kingston, ON",         jur: "ON", lat: 44.2312, lon:  -76.4860, aliases: ["Kingston"]}
+  - {canonical: "Sudbury, ON",          jur: "ON", lat: 46.4917, lon:  -80.9930, aliases: ["Sudbury"]}
+
+# Highway crossing points used to estimate how a cross-border trip splits between
+# jurisdictions. North of 54 N the AB/BC boundary is the 120th meridian; south of it
+# the boundary follows the Continental Divide, so the mountain passes are named
+# explicitly. Used only for an ADVISORY plausibility check, never to overwrite data.
+border_crossings:
+  AB_BC:
+    - {name: "Yellowhead Pass (Hwy 16)",   lat: 52.8833, lon: -118.4667}
+    - {name: "Kicking Horse Pass (Hwy 1)", lat: 51.4500, lon: -116.3167}
+    - {name: "Crowsnest Pass (Hwy 3)",     lat: 49.6333, lon: -114.6833}
+    - {name: "Demmitt (Hwy 43)",           lat: 55.4167, lon: -119.9333}
+    - {name: "120W at Hwy 2 north",        lat: 56.1500, lon: -120.0000}
+  AB_SK:
+    - {name: "Lloydminster (Hwy 16)",      lat: 53.2769, lon: -110.0000}
+    - {name: "Walsh (Hwy 1)",              lat: 50.0000, lon: -110.0000}
+  SK_MB:
+    - {name: "Hwy 1 at SK/MB boundary",    lat: 49.9000, lon: -101.9000}
+    - {name: "Hwy 16 at SK/MB boundary",   lat: 51.7000, lon: -101.9000}
+  MB_ON:
+    - {name: "Hwy 1/17 at MB/ON boundary", lat: 49.7600, lon:  -95.1500}
+
+routing:
+  # Canadian highway networks are not straight lines. Reported road distance is
+  # compared against great-circle distance multiplied by this factor.
+  # 1.18-1.35 is the normal band for prairie and mountain highway routing.
+  circuity_factor: 1.22
+  circuity_tolerance_low: 0.80    # reported / expected below this is suspicious
+  circuity_tolerance_high: 1.60   # reported / expected above this is suspicious
+  # Advisory jurisdiction-split check tolerance, in percentage points.
+  jurisdiction_share_tolerance_pp: 25

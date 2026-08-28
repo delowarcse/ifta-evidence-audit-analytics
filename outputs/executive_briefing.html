@@ -1,0 +1,374 @@
+<title>IFTA Audit Briefing</title>
+<style>
+  :root{
+    --ground:#F6F7F9; --panel:#FFFFFF; --panel-2:#FBFCFD;
+    --ink:#171B22; --ink-2:#39414D; --muted:#5B6673; --faint:#8A94A1;
+    --rule:#DCE1E7; --rule-soft:#E9EDF1;
+    --accent:#1E4E5C; --accent-soft:#E4EDEF;
+    --critical:#9C2B26; --critical-soft:#F6E7E6;
+    --high:#A96A24; --high-soft:#F8EFE2;
+    --calm:#3E6B54; --calm-soft:#E6EFEA;
+    --shadow:0 1px 2px rgba(23,27,34,.05), 0 4px 14px rgba(23,27,34,.045);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#13161B; --panel:#1A1E25; --panel-2:#171B21;
+      --ink:#EDF0F4; --ink-2:#C3CAD3; --muted:#98A2AE; --faint:#6E7783;
+      --rule:#2A303A; --rule-soft:#232932;
+      --accent:#79B4C2; --accent-soft:#1D2E34;
+      --critical:#E08A85; --critical-soft:#33211F;
+      --high:#DDA766; --high-soft:#302518;
+      --calm:#8FC0A5; --calm-soft:#1C2A22;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#13161B; --panel:#1A1E25; --panel-2:#171B21;
+    --ink:#EDF0F4; --ink-2:#C3CAD3; --muted:#98A2AE; --faint:#6E7783;
+    --rule:#2A303A; --rule-soft:#232932;
+    --accent:#79B4C2; --accent-soft:#1D2E34;
+    --critical:#E08A85; --critical-soft:#33211F;
+    --high:#DDA766; --high-soft:#302518;
+    --calm:#8FC0A5; --calm-soft:#1C2A22;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.28);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px; line-height:1.5; margin:0; padding:28px 20px 44px;
+    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+  }
+  .sheet{max-width:1120px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
+
+  /* masthead */
+  .masthead{border-top:3px solid var(--accent); background:var(--panel);
+    border-bottom:1px solid var(--rule); padding:20px 24px 18px; box-shadow:var(--shadow);
+    display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; justify-content:space-between}
+  .masthead h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:27px; font-weight:600; letter-spacing:-.01em; margin:0 0 5px; text-wrap:balance}
+  .kicker{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; margin-bottom:8px}
+  .sub{color:var(--muted); font-size:13px; max-width:62ch; margin:0}
+  .runmeta{font-size:11px; color:var(--faint); text-align:right; line-height:1.75;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .runmeta b{color:var(--ink-2); font-weight:600}
+
+  /* kpi band */
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:1px;
+    background:var(--rule); border:1px solid var(--rule); box-shadow:var(--shadow)}
+  .kpi{background:var(--panel); padding:13px 15px 14px}
+  .kpi .n{font-size:25px; font-weight:600; letter-spacing:-.02em; line-height:1.15}
+  .kpi .l{font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-top:3px}
+  .kpi .d{font-size:11.5px; color:var(--faint); margin-top:3px}
+  .kpi.flag .n{color:var(--critical)}
+  .kpi.warn .n{color:var(--high)}
+
+  /* columns */
+  .cols{display:grid; grid-template-columns:1.55fr 1fr; gap:18px; align-items:start}
+  @media (max-width:880px){.cols{grid-template-columns:1fr}}
+
+  .panel{background:var(--panel); border:1px solid var(--rule); box-shadow:var(--shadow)}
+  .panel > h2{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    margin:0; padding:12px 16px; border-bottom:1px solid var(--rule-soft); font-weight:700;
+    background:var(--panel-2)}
+  .panel .body{padding:14px 16px}
+  .stack{display:flex; flex-direction:column}
+
+  /* ranked cases */
+  .case{display:grid; grid-template-columns:34px 1fr; border-bottom:1px solid var(--rule-soft)}
+  .case:last-child{border-bottom:0}
+  .rank{background:var(--critical-soft); color:var(--critical); font-weight:700; font-size:15px;
+    display:flex; align-items:flex-start; justify-content:center; padding-top:15px;
+    border-right:3px solid var(--critical); font-family:Georgia,serif}
+  .case .c{padding:14px 16px 15px}
+  .case h3{font-family:Georgia,"Iowan Old Style",serif; font-size:16px; font-weight:600;
+    margin:0 0 7px; line-height:1.35; text-wrap:balance}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
+  .chip{font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; font-weight:700;
+    padding:2.5px 7px; border-radius:2px; white-space:nowrap}
+  .chip.crit{background:var(--critical-soft); color:var(--critical)}
+  .chip.stake{background:var(--accent-soft); color:var(--accent)}
+  .chip.conf{background:var(--calm-soft); color:var(--calm)}
+  .chip.integ{background:var(--high-soft); color:var(--high)}
+  .case p{margin:0 0 7px; color:var(--ink-2); font-size:13.5px}
+  .case .next{margin:0; font-size:13px; color:var(--muted);
+    padding-left:11px; border-left:2px solid var(--rule)}
+  .case .next b{color:var(--ink-2); font-weight:600}
+  .src{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px; color:var(--faint); margin-top:8px}
+
+  /* data rows */
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{text-align:left; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--faint); font-weight:700; padding:0 0 6px}
+  td{padding:5px 0; border-top:1px solid var(--rule-soft); vertical-align:baseline}
+  td.n{text-align:right; font-weight:600; white-space:nowrap}
+  td.lab{color:var(--ink-2)}
+  .neg{color:var(--critical)} .pos{color:var(--calm)}
+
+  /* bar */
+  .bar{display:flex; height:7px; border-radius:1px; overflow:hidden; margin:5px 0 3px}
+  .bar span{display:block}
+  .legend{display:flex; gap:12px; font-size:11px; color:var(--muted); margin-bottom:11px}
+  .legend i{display:inline-block; width:8px; height:8px; margin-right:4px; border-radius:1px}
+
+  /* actions */
+  .actions{display:grid; grid-template-columns:repeat(auto-fit,minmax(228px,1fr)); gap:1px;
+    background:var(--rule); border:1px solid var(--rule); box-shadow:var(--shadow)}
+  .act{background:var(--panel); padding:14px 16px; display:flex; flex-direction:column; gap:5px}
+  .act .who{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--accent); font-weight:700}
+  .act .what{font-size:13.5px; color:var(--ink); font-weight:600; line-height:1.4}
+  .act .why{font-size:12.5px; color:var(--muted)}
+
+  .limits{background:var(--panel-2); border:1px solid var(--rule); padding:14px 18px}
+  .limits h2{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 8px; font-weight:700}
+  .limits ul{margin:0; padding-left:17px; color:var(--muted); font-size:12.5px}
+  .limits li{margin-bottom:4px}
+  .limits li:last-child{margin-bottom:0}
+  .limits b{color:var(--ink-2); font-weight:600}
+  footer{color:var(--faint); font-size:11.5px; text-align:center; padding-top:2px}
+
+  /* Print to PDF: the briefing is specified as one page, so it has to survive
+     being printed as one. Forces the light palette regardless of the viewer's
+     theme, drops shadows that muddy on paper, and keeps a case from splitting
+     across a page break. */
+  @media print{
+    @page{size:A4 portrait; margin:11mm}
+    :root{
+      --ground:#FFFFFF; --panel:#FFFFFF; --panel-2:#FAFBFC;
+      --ink:#000000; --ink-2:#22262C; --muted:#444C56; --faint:#6B7480;
+      --rule:#C9D0D8; --rule-soft:#DFE4EA; --shadow:none;
+    }
+    body{padding:0; font-size:8.4px; line-height:1.42}
+    .sheet{max-width:none; gap:7px}
+    .masthead{padding:9px 11px 8px; border-top-width:2.5px}
+    .masthead h1{font-size:15.5px; margin-bottom:3px}
+    .sub{font-size:8.2px; max-width:none}
+    .kicker{font-size:7px; margin-bottom:4px}
+    .runmeta{font-size:7px; line-height:1.5}
+    .kpi{padding:7px 9px}
+    .kpi .n{font-size:15px}
+    .kpi .l{font-size:6.6px} .kpi .d{font-size:7px}
+    .cols{gap:7px; grid-template-columns:1.55fr 1fr}
+    .stack{gap:7px !important}
+    .panel > h2{padding:6px 10px; font-size:7px}
+    .panel .body{padding:8px 10px}
+    .case{break-inside:avoid; page-break-inside:avoid}
+    .case .c{padding:8px 10px 9px}
+    .case h3{font-size:10px; margin-bottom:4px}
+    .case p{font-size:8.2px; margin-bottom:4px}
+    .case .next{font-size:8px}
+    .chip{font-size:6.6px; padding:1.5px 5px}
+    .src{font-size:6.8px; margin-top:5px}
+    .rank{padding-top:9px; font-size:11px}
+    table{font-size:8.2px} td{padding:2.5px 0} th{font-size:6.6px}
+    .act{padding:8px 10px; gap:3px}
+    .act .who{font-size:6.6px} .act .what{font-size:8.4px} .act .why{font-size:7.8px}
+    .limits{padding:8px 11px; break-inside:avoid}
+    .limits ul{font-size:7.8px} .limits h2{font-size:7px; margin-bottom:5px}
+    footer{font-size:7px}
+    *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  }
+</style>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div>
+      <div class="kicker">Audit analytics &middot; evidence review</div>
+      <h1>IFTA evidence review: one carrier submission</h1>
+      <p class="sub">Twenty-four evidence files extracted, normalized and scored. Eleven distinct
+      findings, of which three warrant an auditor this week. Every figure below traces to a page
+      in a source file.</p>
+    </div>
+    <div class="runmeta">
+      run <b>20260819T024714Z</b><br>
+      pipeline <b>v1.0.0</b> &middot; rules <b>2026.08.1</b><br>
+      reproduced in <b>seconds</b> &middot; <b>98</b> tests passing
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="n">24</div><div class="l">Evidence files</div><div class="d">3 submitted, 21 embedded pages</div></div>
+    <div class="kpi"><div class="n">172</div><div class="l">Records extracted</div><div class="d">17 fuel, 155 trip</div></div>
+    <div class="kpi flag"><div class="n">380</div><div class="l">Quality flags</div><div class="d">279 critical</div></div>
+    <div class="kpi warn"><div class="n">118</div><div class="l">Records flagged</div><div class="d">of 172, excluding the systemic gap</div></div>
+    <div class="kpi flag"><div class="n">11</div><div class="l">Distinct findings</div><div class="d">9 cases, 2 systemic</div></div>
+    <div class="kpi"><div class="n">87.4</div><div class="l">Mean data confidence</div><div class="d">2 records need re-examination</div></div>
+  </section>
+
+  <div class="cols">
+
+    <div class="stack" style="gap:18px">
+      <section class="panel">
+        <h2>The three cases to open first</h2>
+        <div class="stack">
+
+          <article class="case">
+            <div class="rank">1</div>
+            <div class="c">
+              <h3>An entire monthly distance log sheet was submitted twice</h3>
+              <div class="chips">
+                <span class="chip crit">Critical</span>
+                <span class="chip stake">13,210 km &middot; 7,681 L duplicated</span>
+                <span class="chip conf">Data confidence 83</span>
+              </div>
+              <p>Pages 5 and 6 of the scanned log are the same January 2022 sheet. All 17 rows match
+              on date, both odometer readings, distance and jurisdiction split.</p>
+              <p>Distance is the denominator of every IFTA calculation, so a month counted twice
+              dilutes every jurisdiction's share for the whole period. This is 13% of the
+              submission's distinct distance.</p>
+              <p class="next"><b>Next:</b> compare January distance on the filed return against the
+              single-sheet total. If the doubled figure was used, recalculate the quarter.</p>
+              <div class="src">Distance log 2.pdf &middot; pages 5 and 6 &middot; odometer 702,870 to 716,080</div>
+            </div>
+          </article>
+
+          <article class="case">
+            <div class="rank">2</div>
+            <div class="c">
+              <h3>Two receipts record an identical purchase four years apart</h3>
+              <div class="chips">
+                <span class="chip crit">Critical</span>
+                <span class="chip integ">Evidence integrity</span>
+                <span class="chip conf">Data confidence 79</span>
+              </div>
+              <p>Both record 29.230 L at $1.129 for $33.00, dated 2016-05-04 and 2020-08-23. Two
+              distance log rows carry the same odometer readings, 41,908 to 41,938, one against
+              each date.</p>
+              <p>The 2016 receipt carries Shell's nine-digit business number, which also
+              appears on an unrelated Shell receipt in this submission. The 2020 document carries an
+              eleven-digit number matching nothing, a Georgia telephone area code on a British
+              Columbia receipt, and prices per gallon while measuring in litres.</p>
+              <p class="next"><b>Next:</b> request the original 2020 receipt and ask the vendor to
+              confirm the transaction. If it is not genuine, widen the sample.</p>
+              <div class="src">Fuel Invoices.docx &middot; receipts 5 and 7 &middot; Distance log 1.xlsx rows 4 and 18</div>
+            </div>
+          </article>
+
+          <article class="case">
+            <div class="rank">3</div>
+            <div class="c">
+              <h3>Distance claimed in a province the trip never entered</h3>
+              <div class="chips">
+                <span class="chip crit">Critical</span>
+                <span class="chip stake">130 km misallocated</span>
+                <span class="chip conf">Data confidence 75</span>
+              </div>
+              <p>10 February 2022, Grande Prairie to Nisku, both in Alberta, 530 km. The log records
+              400 km in Alberta and 130 km in British Columbia. The route does not leave Alberta,
+              and adjacent rows place the vehicle in Alberta on either side.</p>
+              <p>Misallocation moves money between jurisdictions without changing any total, so
+              nothing in a monthly summary looks wrong. It is the hardest error to see and the one
+              that lands directly on what each jurisdiction is owed.</p>
+              <p class="next"><b>Next:</b> correct the allocation, then test the full reporting
+              history for Alberta-to-Alberta trips carrying out-of-province distance.</p>
+              <div class="src">Distance log 2.pdf &middot; page 4, row 5 &middot; odometer 720,050 to 720,580</div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="actions">
+        <div class="act">
+          <div class="who">Audit manager</div>
+          <div class="what">Obtain the filed IFTA returns for 2022</div>
+          <div class="why">Findings currently describe the evidence, not what was claimed. The returns convert them into assessable amounts.</div>
+        </div>
+        <div class="act">
+          <div class="who">Assigned auditor</div>
+          <div class="what">Open the three cases above, in order</div>
+          <div class="why">Each carries the source page, the specific values and the next verification step.</div>
+        </div>
+        <div class="act">
+          <div class="who">Carrier, in writing</div>
+          <div class="what">Require a unit number on every distance log and fuel card</div>
+          <div class="why">One column. It is the single change that would most improve the quality of this carrier's evidence.</div>
+        </div>
+        <div class="act">
+          <div class="who">Records team</div>
+          <div class="what">Re-scan one degraded receipt before it is used either way</div>
+          <div class="why">600 L of diesel at reading confidence 57, with no price or total printed to check it against.</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack" style="gap:18px">
+
+      <section class="panel">
+        <h2>Where fuel is bought against where distance is driven</h2>
+        <div class="body">
+          <div class="bar" aria-hidden="true">
+            <span style="width:72%;background:var(--accent)"></span>
+            <span style="width:28%;background:var(--rule)"></span>
+          </div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Alberta 72.0%</span><span><i style="background:var(--rule)"></i>British Columbia 28.0%</span></div>
+          <div class="bar" aria-hidden="true">
+            <span style="width:82.9%;background:var(--high)"></span>
+            <span style="width:17.1%;background:var(--rule)"></span>
+          </div>
+          <div class="legend"><span><i style="background:var(--high)"></i>Fuel bought in AB 82.9%</span><span><i style="background:var(--rule)"></i>in BC 17.1%</span></div>
+          <table>
+            <tr><td class="lab">Distinct distance, 6 months</td><td class="n">100,110 km</td></tr>
+            <tr><td class="lab">Fuel recorded</td><td class="n">53,834 L</td></tr>
+            <tr><td class="lab">Fuel share less distance share, BC</td><td class="n neg">-10.9 pp</td></tr>
+          </table>
+          <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Buying fuel where it is
+          cheaper is legal and ordinary. It means the British Columbia distance figure is what
+          determines the balance owing to British Columbia, so every error in the jurisdiction
+          split lands on the number that matters most.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Data quality</h2>
+        <div class="body">
+          <table>
+            <tr><th>Issue</th><th style="text-align:right">Count</th></tr>
+            <tr><td class="lab">No vehicle identifier on any distance record</td><td class="n neg">155 of 155</td></tr>
+            <tr><td class="lab">Duplicate trip rows</td><td class="n neg">34</td></tr>
+            <tr><td class="lab">Trips with no jurisdiction breakdown</td><td class="n neg">21</td></tr>
+            <tr><td class="lab">Gasoline records on a commercial log</td><td class="n neg">11 of 17</td></tr>
+            <tr><td class="lab">Trips with no usable date</td><td class="n">9</td></tr>
+            <tr><td class="lab">Distance not allocated to any jurisdiction</td><td class="n">550 km</td></tr>
+            <tr><td class="lab">Evidence conflicts, each with a written decision</td><td class="n">8</td></tr>
+            <tr><td class="lab">Records needing re-examination before use</td><td class="n">2</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>What the queue looks like</h2>
+        <div class="body">
+          <table>
+            <tr><td class="lab">Investigate the behaviour</td><td class="n">64</td></tr>
+            <tr><td class="lab">Verify the document first</td><td class="n">2</td></tr>
+            <tr><td class="lab">Routine, no action</td><td class="n">106</td></tr>
+          </table>
+          <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Two scores are kept
+          separate: how much the data can be trusted, and how strongly it warrants review. A
+          suspicious figure on a document nobody can read needs a scanner, not an auditor. Those
+          two records are in the second row.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="limits">
+    <h2>What this analysis cannot determine</h2>
+    <ul>
+      <li><b>Whether anything was actually claimed.</b> The filed IFTA returns were not supplied. Findings describe the evidence bundle only.</li>
+      <li><b>Anything per vehicle.</b> No VIN or unit number appears in either distance log. Per-vehicle fuel economy, the strongest test available to an auditor, cannot be computed at all.</li>
+      <li><b>Whether the three evidence sets relate to each other.</b> They describe different operations across different years and share no key. The 12 fuel-to-trip matches rest on date and jurisdiction alone.</li>
+      <li><b>Intent.</b> No output is a fraud score. There is no labelled outcome data, so nothing here is presented as a probability.</li>
+    </ul>
+  </section>
+
+  <footer>Every figure traces to a source page through the lineage table. Reproduce with <code>make run</code>.</footer>
+</div>

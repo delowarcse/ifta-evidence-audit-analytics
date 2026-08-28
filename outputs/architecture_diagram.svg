@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 690" width="1180" height="690" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5a6472"/>
+    </marker>
+    <style>
+      .lbl{font-size:12.5px;fill:#1b2430;font-weight:600}
+      .sub{font-size:10.5px;fill:#5a6472}
+      .zone{font-size:11px;fill:#7a8595;font-weight:600;letter-spacing:.08em}
+      .svc{font-size:10px;fill:#8b95a3;font-style:italic}
+      .flow{stroke:#5a6472;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .box{stroke-width:1.4;rx:6}
+    </style>
+  </defs>
+
+  <rect width="1180" height="690" fill="#ffffff"/>
+  <text x="26" y="32" font-size="17" font-weight="700" fill="#1b2430">IFTA evidence to audit risk: AWS reference architecture</text>
+  <text x="26" y="51" class="sub">Every curated number traces back to a page in a source file. Evidence is written once and never modified.</text>
+
+  <!-- swimlane backgrounds -->
+  <rect x="20" y="70" width="1140" height="118" fill="#f7f9fb" stroke="#e3e8ee" rx="8"/>
+  <rect x="20" y="196" width="1140" height="118" fill="#f7f9fb" stroke="#e3e8ee" rx="8"/>
+  <rect x="20" y="322" width="1140" height="118" fill="#f7f9fb" stroke="#e3e8ee" rx="8"/>
+  <rect x="20" y="448" width="1140" height="128" fill="#f7f9fb" stroke="#e3e8ee" rx="8"/>
+  <text x="32" y="88"  class="zone">1  INGEST</text>
+  <text x="32" y="214" class="zone">2  EXTRACT</text>
+  <text x="32" y="340" class="zone">3  VALIDATE AND CURATE</text>
+  <text x="32" y="466" class="zone">4  ANALYSE AND REPORT</text>
+
+  <!-- ROW 1 -->
+  <rect x="140" y="100" width="150" height="66" class="box" fill="#eef4fb" stroke="#a9c4e2"/>
+  <text x="215" y="124" class="lbl" text-anchor="middle">Evidence files</text>
+  <text x="215" y="140" class="sub" text-anchor="middle">PDF, DOCX, XLSX,</text>
+  <text x="215" y="153" class="sub" text-anchor="middle">photos of receipts</text>
+
+  <rect x="340" y="100" width="160" height="66" class="box" fill="#e8f3ec" stroke="#8dbfa2"/>
+  <text x="420" y="122" class="lbl" text-anchor="middle">S3  raw/</text>
+  <text x="420" y="137" class="sub" text-anchor="middle">immutable, versioned</text>
+  <text x="420" y="150" class="sub" text-anchor="middle">Object Lock, SSE-KMS</text>
+
+  <rect x="550" y="100" width="140" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="620" y="124" class="lbl" text-anchor="middle">EventBridge</text>
+  <text x="620" y="141" class="sub" text-anchor="middle">on ObjectCreated</text>
+
+  <rect x="740" y="100" width="140" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="810" y="124" class="lbl" text-anchor="middle">SQS</text>
+  <text x="810" y="138" class="sub" text-anchor="middle">buffer, retry,</text>
+  <text x="810" y="151" class="sub" text-anchor="middle">dead letter queue</text>
+
+  <rect x="930" y="100" width="160" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="1010" y="124" class="lbl" text-anchor="middle">Lambda: classify</text>
+  <text x="1010" y="141" class="sub" text-anchor="middle">structured or scanned</text>
+
+  <path class="flow" d="M290 133 H336"/>
+  <path class="flow" d="M500 133 H546"/>
+  <path class="flow" d="M690 133 H736"/>
+  <path class="flow" d="M880 133 H926"/>
+
+  <!-- ROW 2 -->
+  <rect x="140" y="226" width="185" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="232" y="248" class="lbl" text-anchor="middle">Glue: structured parser</text>
+  <text x="232" y="264" class="sub" text-anchor="middle">XLSX and CSV, no OCR</text>
+  <text x="232" y="279" class="sub" text-anchor="middle">read confidence 100</text>
+
+  <rect x="365" y="226" width="185" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="457" y="248" class="lbl" text-anchor="middle">Textract: async</text>
+  <text x="457" y="264" class="sub" text-anchor="middle">AnalyzeExpense, TABLES</text>
+  <text x="457" y="279" class="sub" text-anchor="middle">confidence per field</text>
+
+  <rect x="600" y="226" width="200" height="66" class="box" fill="#e8f3ec" stroke="#8dbfa2"/>
+  <text x="700" y="248" class="lbl" text-anchor="middle">S3  extracted/</text>
+  <text x="700" y="264" class="sub" text-anchor="middle">raw OCR output, unaltered</text>
+  <text x="700" y="279" class="sub" text-anchor="middle">field, value, confidence</text>
+
+  <rect x="850" y="226" width="240" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="970" y="248" class="lbl" text-anchor="middle">Step Functions</text>
+  <text x="970" y="264" class="sub" text-anchor="middle">orchestrates, retries, quarantines</text>
+  <text x="970" y="279" class="sub" text-anchor="middle">restart is safe: ids are content-derived</text>
+
+  <path class="flow" d="M1010 166 V196 H232 V222"/>
+  <path class="flow" d="M1010 166 V196 H457 V222"/>
+  <path class="flow" d="M325 259 H361"/>
+  <path class="flow" d="M550 259 H596"/>
+  <path class="flow" d="M800 259 H846"/>
+
+  <!-- ROW 3 -->
+  <rect x="140" y="352" width="190" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="235" y="373" class="lbl" text-anchor="middle">Normalize and validate</text>
+  <text x="235" y="389" class="sub" text-anchor="middle">raw value always kept</text>
+  <text x="235" y="404" class="sub" text-anchor="middle">flag, never repair</text>
+
+  <rect x="370" y="352" width="185" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="462" y="373" class="lbl" text-anchor="middle">Reconcile conflicts</text>
+  <text x="462" y="389" class="sub" text-anchor="middle">source precedence ladder</text>
+  <text x="462" y="404" class="sub" text-anchor="middle">both values retained</text>
+
+  <rect x="595" y="352" width="180" height="66" class="box" fill="#fdf2e4" stroke="#e0b483"/>
+  <text x="685" y="373" class="lbl" text-anchor="middle">Confidence and features</text>
+  <text x="685" y="389" class="sub" text-anchor="middle">5 weighted components</text>
+  <text x="685" y="404" class="sub" text-anchor="middle">17 engineered features</text>
+
+  <rect x="815" y="352" width="160" height="66" class="box" fill="#e8f3ec" stroke="#8dbfa2"/>
+  <text x="895" y="373" class="lbl" text-anchor="middle">S3  curated/</text>
+  <text x="895" y="389" class="sub" text-anchor="middle">Parquet, Snappy</text>
+  <text x="895" y="404" class="sub" text-anchor="middle">partitioned by period</text>
+
+  <rect x="1000" y="352" width="145" height="66" class="box" fill="#fbeceb" stroke="#dda6a1"/>
+  <text x="1072" y="373" class="lbl" text-anchor="middle">S3  quarantine/</text>
+  <text x="1072" y="389" class="sub" text-anchor="middle">failed hard checks</text>
+  <text x="1072" y="404" class="sub" text-anchor="middle">with the reason</text>
+
+  <path class="flow" d="M700 292 V322 H235 V348"/>
+  <path class="flow" d="M330 385 H366"/>
+  <path class="flow" d="M555 385 H591"/>
+  <path class="flow" d="M775 385 H811"/>
+  <path class="flow" d="M975 385 H996"/>
+
+  <!-- ROW 4 -->
+  <rect x="140" y="478" width="175" height="70" class="box" fill="#eef4fb" stroke="#a9c4e2"/>
+  <text x="227" y="500" class="lbl" text-anchor="middle">Glue Data Catalog</text>
+  <text x="227" y="516" class="sub" text-anchor="middle">Athena SQL</text>
+  <text x="227" y="531" class="sub" text-anchor="middle">auditor self-service</text>
+
+  <rect x="355" y="478" width="185" height="70" class="box" fill="#eef4fb" stroke="#a9c4e2"/>
+  <text x="447" y="497" class="lbl" text-anchor="middle">Detection, 4 layers</text>
+  <text x="447" y="512" class="sub" text-anchor="middle">quality, business rules,</text>
+  <text x="447" y="526" class="sub" text-anchor="middle">robust statistics,</text>
+  <text x="447" y="540" class="sub" text-anchor="middle">Isolation Forest (capped at 10)</text>
+
+  <rect x="580" y="478" width="190" height="70" class="box" fill="#eef4fb" stroke="#a9c4e2"/>
+  <text x="675" y="497" class="lbl" text-anchor="middle">Two scores, never merged</text>
+  <text x="675" y="514" class="sub" text-anchor="middle">confidence: trust the data</text>
+  <text x="675" y="529" class="sub" text-anchor="middle">risk: warrants review</text>
+  <text x="675" y="543" class="sub" text-anchor="middle">the pair decides the action</text>
+
+  <rect x="810" y="478" width="165" height="70" class="box" fill="#f2ecf7" stroke="#b9a4d0"/>
+  <text x="892" y="500" class="lbl" text-anchor="middle">Findings, not rows</text>
+  <text x="892" y="516" class="sub" text-anchor="middle">records clustered into</text>
+  <text x="892" y="531" class="sub" text-anchor="middle">distinct audit cases</text>
+
+  <rect x="1010" y="478" width="140" height="70" class="box" fill="#f2ecf7" stroke="#b9a4d0"/>
+  <text x="1080" y="500" class="lbl" text-anchor="middle">Executive briefing</text>
+  <text x="1080" y="516" class="sub" text-anchor="middle">one page, top three</text>
+  <text x="1080" y="531" class="sub" text-anchor="middle">and next steps</text>
+
+  <path class="flow" d="M895 418 V448 H227 V474"/>
+  <path class="flow" d="M895 418 V448 H447 V474"/>
+  <path class="flow" d="M540 513 H576"/>
+  <path class="flow" d="M770 513 H806"/>
+  <path class="flow" d="M975 513 H1006"/>
+
+  <!-- cross-cutting -->
+  <rect x="20" y="596" width="1140" height="72" fill="#f4f6f9" stroke="#d5dce5" rx="8"/>
+  <text x="32" y="616" class="zone">ACROSS EVERY STAGE</text>
+  <text x="200" y="617" class="lbl">Lineage</text>
+  <text x="200" y="633" class="sub">record id, source file, sha256, page, row,</text>
+  <text x="200" y="647" class="sub">rule, before and after, pipeline run id</text>
+  <text x="560" y="617" class="lbl">Security</text>
+  <text x="560" y="633" class="sub">SSE-KMS customer managed key, TLS enforced,</text>
+  <text x="560" y="647" class="sub">4 separated IAM roles, CloudTrail data events</text>
+  <text x="900" y="617" class="lbl">Operations</text>
+  <text x="900" y="633" class="sub">CloudWatch alarms on queue depth,</text>
+  <text x="900" y="647" class="sub">failure rate and mean OCR confidence</text>
+  <line x1="540" y1="606" x2="540" y2="660" stroke="#d5dce5"/>
+  <line x1="880" y1="606" x2="880" y2="660" stroke="#d5dce5"/>
+</svg>
