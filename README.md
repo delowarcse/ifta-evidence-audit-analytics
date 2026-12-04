@@ -1,7 +1,5 @@
 # IFTA evidence extraction, normalization, analytics and audit risk
 
-Candidate assessment, Government of Alberta Data Scientist, Req ID 86144.
-
 Takes 24 files of IFTA audit evidence, most of it scanned images with no text layer,
 and produces a ranked list of cases an auditor can open, each traceable back to the
 page it came from.
